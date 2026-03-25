@@ -1,0 +1,20 @@
+# GraphRAG 三国演义知识图谱构建 - 依赖包
+# 安装命令: pip install -r requirements.txt
+
+# 核心依赖
+graphrag>=0.3.0
+
+# 数据处理
+pandas>=2.0.0
+pyarrow>=14.0.0
+numpy>=1.24.0
+
+# 可视化（可选但推荐）
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# 环境变量管理
+python-dotenv>=1.0.0
+
+# 其他工具
+tqdm>=4.65.0

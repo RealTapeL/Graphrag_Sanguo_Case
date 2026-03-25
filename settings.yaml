@@ -1,0 +1,144 @@
+# GraphRAG 配置文件 - 三国演义知识图谱
+# 支持多种国内/国际模型组合
+
+encoding_model: cl100k_base
+
+input:
+  type: file
+  file_type: text
+  base_dir: input
+  file_pattern: .+\.txt
+
+chunks:
+  size: 800
+  overlap: 100
+  group_by_columns: []
+
+storage:
+  type: file
+  base_dir: output
+
+reporting:
+  type: file
+  base_dir: logs
+
+# cache:
+#   type: file
+#   base_dir: cache
+
+# ============================================
+# 完成模型配置（用于实体抽取等任务）
+# ============================================
+completion_models:
+  default_completion_model:
+    api_key: ${GRAPHRAG_API_KEY}
+    type: openai_chat
+    model: ${GRAPHRAG_LLM_MODEL}
+    model_provider: openai
+    api_base: ${GRAPHRAG_API_BASE}
+    api_version: null
+    concurrent_requests: 2
+    rpm: 10
+    tpm: 100000
+    max_retries: 3
+    retry_strategy: exponential
+    max_retry_wait: 60
+
+# ============================================
+# LLM 模型配置 - DeepSeek（保留向后兼容）
+# ============================================
+llm:
+  api_key: ${GRAPHRAG_API_KEY}
+  type: openai_chat
+  model: ${GRAPHRAG_LLM_MODEL}
+  model_provider: openai
+  api_base: ${GRAPHRAG_API_BASE}
+  api_version: null
+  
+  # 速率限制（DeepSeek 免费版建议设置）
+  concurrent_requests: 2
+  rpm: 10  # 每分钟请求数
+  tpm: 100000  # 每分钟 token 数
+  
+  # 重试配置
+  max_retries: 3
+  retry_strategy: exponential
+  max_retry_wait: 60
+
+# ============================================
+# 嵌入模型配置 - 智谱AI Embedding-3
+# ============================================
+embeddings:
+  api_key: ${ZHIPU_API_KEY}
+  model: ${GRAPHRAG_EMBEDDING_MODEL}
+  model_provider: openai
+  api_base: https://open.bigmodel.cn/api/paas/v4
+  api_version: null
+  
+  concurrent_requests: 2
+  rpm: 20
+  tpm: 100000
+  max_retries: 3
+  retry_strategy: exponential
+
+# ============================================
+# 向量存储配置
+# ============================================
+vector_store:
+  type: lancedb
+  db_uri: output/lancedb
+  overwrite: true
+
+# ============================================
+# 其他配置
+# ============================================
+embed_text:
+  enabled: true
+  embedding_model_id: default_completion_model
+  batch_size: 10
+  batch_max_tokens: 32000
+  names:
+    - text_unit_text
+    - entity_description
+    - community_full_content
+
+extract_graph:
+  enabled: true
+  model_id: default_completion_model
+  max_gleanings: 1
+  entity_types:
+    - PERSON
+    - ORGANIZATION
+    - GEO
+    - EVENT
+    - TITLE
+
+summarize_descriptions:
+  enabled: true
+  model_id: default_completion_model
+  max_summary_length: 200
+  max_input_tokens: 4000
+
+extract_claims:
+  enabled: false
+  model_id: default_completion_model
+
+cluster_graph:
+  enabled: true
+  max_cluster_size: 10
+  use_lcc: true
+  seed: 42
+
+summarize_communities:
+  enabled: true
+  model_id: default_completion_model
+  max_input_length: 8000
+  max_report_length: 1500
+
+snapshots:
+  graphml: true
+  embeddings: false
+
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
